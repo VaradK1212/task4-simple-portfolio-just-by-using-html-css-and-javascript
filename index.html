@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Varad — Web Development Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav-inner">
+    <div class="logo"><span class="dot"></span> varad<span class="mono" style="color:var(--text-dim)">.dev</span></div>
+    <nav class="primary">
+      <ul>
+        <li><a href="index.html">home</a></li>
+        <li><a href="projects.html">projects</a></li>
+        <li><a href="skills.html">skills</a></li>
+        <li><a href="contact.html">contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-right">
+      <span class="saved-pill">★ <span id="savedCount">0</span> saved</span>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">☀</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">web development intern · apexplanet software</span>
+    <h1>I build interfaces that <span class="accent">hold state</span>, not just pages.</h1>
+    <p class="lead">I'm Varad — I build small, complete web projects end to end: layout, interaction, validation, and increasingly, the plumbing that makes an interface remember what you did last time.</p>
+    <div class="hero-actions">
+      <a href="projects.html" class="btn primary">View projects →</a>
+      <a href="contact.html" class="btn">Get in touch</a>
+    </div>
+
+    <div class="terminal" aria-hidden="true">
+      <div class="terminal-bar"><span></span><span></span><span></span></div>
+      <div class="terminal-body">
+        <div><span class="prompt">&gt;</span> localStorage.getItem('theme')</div>
+        <div class="val">"dark" // persists across every page on this site</div>
+        <div style="margin-top:10px;"><span class="prompt">&gt;</span> localStorage.getItem('bookmarks')</div>
+        <div class="val">["marginalia", "haveli-stays"] // try starring a project<span class="cursor"></span></div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num mono">4</div><div class="label">shipped projects</div></div>
+      <div class="stat"><div class="num mono">3</div><div class="label">months interning</div></div>
+      <div class="stat"><div class="num mono">100%</div><div class="label">vanilla JS, no frameworks</div></div>
+      <div class="stat"><div class="num mono">0</div><div class="label">backend servers used</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">how this site is built</span>
+      <h2>Three things this site is actually demonstrating</h2>
+    </div>
+    <div class="project-grid">
+      <div class="pcard revealed">
+        <h3>Local storage persistence</h3>
+        <p class="desc">Theme choice, bookmarked projects, and an in-progress contact form all survive a page reload or a full navigation between pages — no backend involved.</p>
+      </div>
+      <div class="pcard revealed">
+        <h3>Filter &amp; sort interfaces</h3>
+        <p class="desc">The projects page lets you filter by category and tag, then sort by date or complexity — all client-side, with the last-used filters remembered next time you visit.</p>
+      </div>
+      <div class="pcard revealed">
+        <h3>Multi-page structure</h3>
+        <p class="desc">Four real pages sharing one stylesheet and one script file, rather than a single scrolling document — closer to how a small production site is actually organized.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 Varad. Built with HTML, CSS &amp; JavaScript.</span>
+  <span>No frameworks. No backend. Just localStorage.</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

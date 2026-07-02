@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills — Varad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav-inner">
+    <div class="logo"><span class="dot"></span> varad<span class="mono" style="color:var(--text-dim)">.dev</span></div>
+    <nav class="primary">
+      <ul>
+        <li><a href="index.html">home</a></li>
+        <li><a href="projects.html">projects</a></li>
+        <li><a href="skills.html">skills</a></li>
+        <li><a href="contact.html">contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-right">
+      <span class="saved-pill">★ <span id="savedCount">0</span> saved</span>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">☀</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section style="padding-bottom:20px;">
+    <span class="eyebrow">skillset</span>
+    <h2 style="font-size:2rem;">What I actually use, project to project</h2>
+    <p style="color:var(--text-dim); margin-top:8px; max-width:60ch;">Grouped by how central each skill is to the projects on this site — core language work, applied techniques, and the tooling around it.</p>
+  </section>
+
+  <section style="padding-top:0;" id="skillsWrap"></section>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 Varad. Built with HTML, CSS &amp; JavaScript.</span>
+  <span>Levels are self-assessed, not benchmarked.</span>
+</footer>
+
+<script src="script.js"></script>
+<script>
+(function(){
+  const wrap = document.getElementById('skillsWrap');
+  wrap.innerHTML = Object.entries(SKILLS).map(([group, items])=>`
+    <div class="skill-group">
+      <h3>${group}</h3>
+      ${items.map(s=>`
+        <div class="skill-item">
+          <div class="skill-item-top">
+            <span>${s.name}</span>
+            <span class="lvl">${s.level}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-level="${s.level}"></div></div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  const bars = wrap.querySelectorAll('.bar-fill');
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.width = e.target.dataset.level + '%';
+        observer.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.3});
+  bars.forEach(b=>observer.observe(b));
+})();
+</script>
+</body>
+</html>

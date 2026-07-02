@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Varad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav-inner">
+    <div class="logo"><span class="dot"></span> varad<span class="mono" style="color:var(--text-dim)">.dev</span></div>
+    <nav class="primary">
+      <ul>
+        <li><a href="index.html">home</a></li>
+        <li><a href="projects.html">projects</a></li>
+        <li><a href="skills.html">skills</a></li>
+        <li><a href="contact.html">contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-right">
+      <span class="saved-pill">★ <span id="savedCount">0</span> saved</span>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">☀</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section style="padding-bottom:20px;">
+    <span class="eyebrow">get in touch</span>
+    <h2 style="font-size:2rem;">Contact</h2>
+    <p style="color:var(--text-dim); margin-top:8px; max-width:60ch;">Send a message below — if you navigate away mid-draft, it's saved automatically and will be waiting for you when you come back.</p>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="contact-grid">
+      <div>
+        <div class="draft-note" id="draftNote" style="display:none;">
+          <span class="dot"></span> Draft restored from your last visit
+        </div>
+        <div class="success-box mono" id="successBox">Message queued — thanks for reaching out. This form doesn't send anywhere live, but everything you typed just proved the validation and storage logic works.</div>
+
+        <form id="contactForm" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name">
+            <div class="err" id="err-name"></div>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="text" id="email">
+            <div class="err" id="err-email"></div>
+          </div>
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject">
+            <div class="err" id="err-subject"></div>
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message"></textarea>
+            <div class="err" id="err-message"></div>
+          </div>
+          <div style="display:flex; gap:12px;">
+            <button type="submit" class="btn primary">Send message</button>
+            <button type="button" class="btn" id="clearDraft">Clear draft</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="info-card">
+        <span class="k">Currently</span>
+        Web development intern at ApexPlanet Software Pvt Ltd
+        <span class="k">Best for</span>
+        Feedback on projects, internship-related queries, collaboration ideas
+        <span class="k">Response time</span>
+        Usually within a couple of days
+        <span class="k">Note</span>
+        This form is a front-end demo — it validates and saves your draft locally, but doesn't send email.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 Varad. Built with HTML, CSS &amp; JavaScript.</span>
+  <span>Draft saved in your browser's localStorage.</span>
+</footer>
+
+<script src="script.js"></script>
+<script>
+(function(){
+  const fields = ['name','email','subject','message'];
+  const els = {};
+  fields.forEach(f=> els[f] = document.getElementById(f));
+
+  // ---- restore draft ----
+  const draft = safeGet(STORE_KEYS.draft, null);
+  if(draft){
+    let hasContent = false;
+    fields.forEach(f=>{
+      if(draft[f]){ els[f].value = draft[f]; hasContent = true; }
+    });
+    if(hasContent) document.getElementById('draftNote').style.display = 'flex';
+  }
+
+  // ---- autosave on input ----
+  function saveDraft(){
+    const data = {};
+    fields.forEach(f=> data[f] = els[f].value);
+    safeSet(STORE_KEYS.draft, data);
+  }
+  fields.forEach(f=> els[f].addEventListener('input', saveDraft));
+
+  document.getElementById('clearDraft').addEventListener('click', ()=>{
+    fields.forEach(f=>{ els[f].value=''; setError(f,''); });
+    localStorage.removeItem(STORE_KEYS.draft);
+    document.getElementById('draftNote').style.display = 'none';
+  });
+
+  function setError(field, msg){
+    document.getElementById('err-'+field).textContent = msg;
+    els[field].classList.toggle('error-field', !!msg);
+  }
+
+  function validate(){
+    let valid = true;
+    const name = els.name.value.trim();
+    const email = els.email.value.trim();
+    const subject = els.subject.value.trim();
+    const message = els.message.value.trim();
+
+    if(name.length < 2){ setError('name','Enter your name.'); valid=false; } else setError('name','');
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if(!emailOk){ setError('email','Enter a valid email address.'); valid=false; } else setError('email','');
+    if(subject.length < 3){ setError('subject','Give it a short subject.'); valid=false; } else setError('subject','');
+    if(message.length < 10){ setError('message','Message should be at least 10 characters.'); valid=false; } else setError('message','');
+
+    return valid;
+  }
+
+  document.getElementById('contactForm').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    if(!validate()) return;
+
+    document.getElementById('successBox').classList.add('show');
+    document.getElementById('contactForm').reset();
+    localStorage.removeItem(STORE_KEYS.draft);
+    document.getElementById('draftNote').style.display = 'none';
+  });
+})();
+</script>
+</body>
+</html>

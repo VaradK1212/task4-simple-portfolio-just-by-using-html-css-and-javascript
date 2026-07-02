@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Varad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav-inner">
+    <div class="logo"><span class="dot"></span> varad<span class="mono" style="color:var(--text-dim)">.dev</span></div>
+    <nav class="primary">
+      <ul>
+        <li><a href="index.html">home</a></li>
+        <li><a href="projects.html">projects</a></li>
+        <li><a href="skills.html">skills</a></li>
+        <li><a href="contact.html">contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-right">
+      <span class="saved-pill">★ <span id="savedCount">0</span> saved</span>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">☀</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section style="padding-bottom:0;">
+    <span class="eyebrow">catalog</span>
+    <h2 style="font-size:2rem;">Projects</h2>
+    <p style="color:var(--text-dim); margin-top:8px; max-width:60ch;">Filter by category, narrow by tag, and sort however's useful — your last filter choice is remembered the next time you open this page.</p>
+  </section>
+
+  <section style="padding-top:24px;">
+    <div class="controls">
+      <div>
+        <div class="chip-group" id="categoryChips"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <label class="mono" style="font-size:0.74rem; color:var(--text-dim);" for="sortSelect">sort:</label>
+        <select id="sortSelect" class="sort-select">
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="complexity-desc">Most complex</option>
+          <option value="alpha">A–Z</option>
+        </select>
+        <button class="btn" id="showBookmarked" style="font-size:0.72rem; padding:9px 14px;">★ saved only</button>
+        <button class="btn" id="resetFilters" style="font-size:0.72rem; padding:9px 14px;">reset</button>
+      </div>
+    </div>
+    <div class="chip-group" id="tagChips" style="margin-bottom:20px;"></div>
+    <div class="results-count mono" id="resultsCount"></div>
+    <div class="project-grid" id="projectGrid"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 Varad. Built with HTML, CSS &amp; JavaScript.</span>
+  <span>Filters saved in your browser's localStorage.</span>
+</footer>
+
+<script src="script.js"></script>
+<script>
+(function(){
+  const FILTER_KEY = 'portfolio:project-filters';
+  const defaultFilters = { category: 'All', tags: [], sort: 'date-desc', savedOnly: false };
+  let filters = Object.assign({}, defaultFilters, safeGet(FILTER_KEY, {}));
+
+  const ALL_TAGS = [...new Set(PROJECTS.flatMap(p=>p.tags))].sort();
+  const CATEGORIES = ['All', ...new Set(PROJECTS.map(p=>p.category))];
+
+  const categoryChips = document.getElementById('categoryChips');
+  const tagChips = document.getElementById('tagChips');
+  const sortSelect = document.getElementById('sortSelect');
+  const grid = document.getElementById('projectGrid');
+  const resultsCount = document.getElementById('resultsCount');
+  const showBookmarkedBtn = document.getElementById('showBookmarked');
+
+  function persistFilters(){ safeSet(FILTER_KEY, filters); }
+
+  function renderChips(){
+    categoryChips.innerHTML = '';
+    CATEGORIES.forEach(c=>{
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (filters.category === c ? ' active' : '');
+      btn.textContent = c;
+      btn.addEventListener('click', ()=>{
+        filters.category = c;
+        persistFilters();
+        renderChips();
+        renderGrid();
+      });
+      categoryChips.appendChild(btn);
+    });
+
+    tagChips.innerHTML = '';
+    ALL_TAGS.forEach(t=>{
+      const btn = document.createElement('button');
+      const active = filters.tags.includes(t);
+      btn.className = 'chip' + (active ? ' active' : '');
+      btn.textContent = '#' + t;
+      btn.addEventListener('click', ()=>{
+        if(filters.tags.includes(t)) filters.tags = filters.tags.filter(x=>x!==t);
+        else filters.tags.push(t);
+        persistFilters();
+        renderChips();
+        renderGrid();
+      });
+      tagChips.appendChild(btn);
+    });
+
+    sortSelect.value = filters.sort;
+    showBookmarkedBtn.classList.toggle('active', filters.savedOnly);
+    showBookmarkedBtn.style.color = filters.savedOnly ? 'var(--amber)' : '';
+    showBookmarkedBtn.style.borderColor = filters.savedOnly ? 'var(--amber)' : '';
+  }
+
+  function getFiltered(){
+    const bookmarks = getBookmarks();
+    let list = PROJECTS.filter(p=>{
+      const matchCat = filters.category === 'All' || p.category === filters.category;
+      const matchTags = filters.tags.length === 0 || filters.tags.every(t=>p.tags.includes(t));
+      const matchSaved = !filters.savedOnly || bookmarks.includes(p.id);
+      return matchCat && matchTags && matchSaved;
+    });
+
+    switch(filters.sort){
+      case 'date-asc': list.sort((a,b)=> new Date(a.date) - new Date(b.date)); break;
+      case 'complexity-desc': list.sort((a,b)=> b.complexity - a.complexity); break;
+      case 'alpha': list.sort((a,b)=> a.title.localeCompare(b.title)); break;
+      default: list.sort((a,b)=> new Date(b.date) - new Date(a.date));
+    }
+    return list;
+  }
+
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('revealed'); observer.unobserve(e.target); }
+    });
+  }, {threshold:0.1});
+
+  function renderGrid(){
+    const list = getFiltered();
+    const bookmarks = getBookmarks();
+    resultsCount.textContent = `${list.length} project${list.length!==1?'s':''} shown`;
+
+    if(list.length === 0){
+      grid.innerHTML = '<div class="empty-state">No projects match this combination of filters. Try resetting.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(p=>{
+      const saved = bookmarks.includes(p.id);
+      return `
+        <article class="pcard" data-id="${p.id}">
+          <div class="pcard-top">
+            <span class="version mono">${p.version}</span>
+            <button class="bookmark-btn ${saved?'saved':''}" data-id="${p.id}" aria-label="Bookmark ${p.title}">${saved?'★':'☆'}</button>
+          </div>
+          <h3>${p.title}</h3>
+          <p class="desc">${p.desc}</p>
+          <div class="tag-row">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          <div class="pcard-foot">
+            <span class="cat-badge mono">${p.category}</span>
+            <span class="mono" style="font-size:0.72rem; color:var(--text-dim);">complexity ${p.complexity}/5</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.pcard').forEach(c=>observer.observe(c));
+    grid.querySelectorAll('.bookmark-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        toggleBookmark(btn.dataset.id);
+        renderGrid();
+      });
+    });
+  }
+
+  sortSelect.addEventListener('change', ()=>{
+    filters.sort = sortSelect.value;
+    persistFilters();
+    renderGrid();
+  });
+
+  showBookmarkedBtn.addEventListener('click', ()=>{
+    filters.savedOnly = !filters.savedOnly;
+    persistFilters();
+    renderChips();
+    renderGrid();
+  });
+
+  document.getElementById('resetFilters').addEventListener('click', ()=>{
+    filters = Object.assign({}, defaultFilters);
+    persistFilters();
+    renderChips();
+    renderGrid();
+  });
+
+  renderChips();
+  renderGrid();
+})();
+</script>
+</body>
+</html>
